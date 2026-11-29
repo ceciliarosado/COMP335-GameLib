@@ -3,7 +3,7 @@
 GameLiB is a personal game library web application. Users can search for video games using the IGDB API and organize games into their personal libraries.
 API link: https://api-docs.igdb.com/#getting-started
 
-##Current progress
+## Current progress
 Cecilia:
 - initial project setup
 - connected to api IGDB
@@ -12,7 +12,7 @@ Cecilia:
 - Created a function to retrieve a twitch access token
 
 
-##Next steps
+## Next steps
   -get cover image information from IGDB and display it with game names.
   -set up postgreSQL database to store users,games, ratings, and library info
   -create user accounts
