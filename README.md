@@ -13,9 +13,9 @@ Cecilia:
 
 
 ## Next steps
-  -get cover image information from IGDB and display it with game names.
+ -get cover image information from IGDB and display it with game names.
   
-  -set up postgreSQL database to store users,games, ratings, and library info
+ -set up postgreSQL database to store users,games, ratings, and library info
   
   -create user accounts
   
