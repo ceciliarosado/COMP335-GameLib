@@ -1,0 +1,80 @@
+
+
+
+/* STYLES ENTIRE PAGE */
+body {
+    margin: 0; 
+    font-family: Arial, sans-serif;
+    background-color: #000000; /* black */
+    color: #f5f5f5; /* default text color to light gray */
+}
+
+/* STYLES THE HEADER AREA AT TOP OF THE PAGE*/
+header {
+    padding: 24px; /* adds space inside the header */
+    text-align: center; /* centers the text in the header */
+    background-color: #000000; /* lighter grey */
+}
+
+/* STYLES GameLiB TITLE */
+h1 {
+    margin: 0; /* removes the default space around the title */
+    color: #089c0a; /* makes the title green */
+}
+
+/* STYLES THE PARAGRAPH INSIDE HEADER */
+header p {
+    margin-bottom: 0;
+}
+
+/* styles the navigation bar */
+nav {
+    display: flex; /* places the navigation links in a row */
+    justify-content: center; /* centers the group of links */
+    gap: 24px; /* adds space between each link */
+    padding: 16px; /* adds space inside the navigation bar */
+    background-color: #3a3a3a; /* sets the navigation bar's background color */
+}
+
+/* STYLES LINKS INSIDE NAVIGATION BAR */
+nav a {
+    color: #f5f5f5; /* makes the links light gray */
+    text-decoration: none; /* removes the default underline from links */
+}
+
+/* CHANGES LINK APPEARANCE WHEN HOVERING */
+nav a:hover {
+    color: #089c0a; /* changes the link to green on hover */
+}
+
+/* STYLES MAIN CONTENT AREA */
+main {
+    padding: 24px; /* adds space around the content inside main */
+}
+/* STYLES EACH CONTENT SECTION */
+section {
+    margin-top: 32px; /* adds space above the section */
+    padding: 20px; /* adds space inside the section */
+    background-color: #555555;  /* grey */ 
+    border-radius: 8px; /* rounds the section's corners */
+}
+
+/* STYLES THE GAME SEARCH INPUT */
+input {
+    padding: 10px; /* adds space inside the input */
+    width: 250px; /* sets the input's width */
+    max-width: 100%; /* prevents it from overflowing on small screens */
+    border: 1px solid #777; /* adds a border */
+    border-radius: 4px; /* rounds the input's corners */
+}
+
+/* STYLES THE SEARCH BUTTON */
+button {
+    padding: 10px 16px; /* adds space inside the button */
+    margin-left: 8px; /* adds space between the input and button */
+    background-color: #089c0a; /* makes the button green */
+    color: white; /* makes the button text white */
+    border: none; /* removes the default border */
+    border-radius: 4px; /* rounds the button's corners */
+    cursor: pointer; /* shows a pointer when hovering over it */
+}

@@ -1,0 +1,15 @@
+
+# environment variables and secrets
+.env
+.env.*
+
+# build files
+dist/
+build/
+
+# system files
+.DS_Store
+Thumbs.db
+
+# editor settings
+.vscode/
