@@ -14,11 +14,17 @@ Cecilia:
 
 ## Next steps
   -get cover image information from IGDB and display it with game names.
+  
   -set up postgreSQL database to store users,games, ratings, and library info
+  
   -create user accounts
+  
   -let users add to their playing, want to play and completed list
-  -make pages for playing, want to play and completed 
+  
+  -make pages for playing, want to play and completed
+  
   -add user ratings
+  
   -improve styling
   
   
