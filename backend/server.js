@@ -10,6 +10,22 @@ const cors = require('cors');
 // creates the Express application
 const app = express();
 
+//imports bjcrpytjs to check hashed passwords when logging in
+const bcrypt = require('bcryptjs');
+
+// creates the Express session so the server remembers a users log-ins between redirects
+const session = require('express-session');
+
+// imports passport to handle authentication
+const passport = require('passport');
+
+// imports the LocalStrategy to check credentials at login
+const LocalStrategy = require('passport-local').Strategy;
+
+// test connection to postgreSQL database
+const client = require('./db');
+app.use(express.urlencoded({ extended: false }));
+
 // allows requests from the frontend during development
 app.use(cors());
 
@@ -99,7 +115,33 @@ app.get('/api/games', async (req, res) => {
 // sets the port the backend will use
 const PORT = 3001;
 
+// address of React frontend which redirects user back after login
+const FRONTEND = process.env.FRONTEND_URL;
+
+//Redirects to login and checks the database for Username and Password
+app.post('/login', function(req, res, next) {
+  const username = req.body.username;
+  const password = req.body.password;
+  client.query('SELECT password FROM users where username=$1', [username], function(err, result){
+    if (err) {
+      console.log("unable to query SELECT");
+      return next(err);
+    }
+    // runs a query that checks datahase for any matching rows
+    if (result.rows.length === 0) {
+      return res.redirect(FRONTEND + '/?err=' + 'User does not exist');
+    }
+    // Checks for password in database for a matching value
+    if (!bcrypt.compareSync(password, result.rows[0].password)) {
+      return res.redirect(FRONTEND + '/?err=' + 'Incorrect password');
+    }
+    console.log("Successful login", username);
+    return res.redirect(FRONTEND + '/?msg=' + 'Login successful');
+  })
+})
+
 // starts the backend server
 app.listen(PORT, () => {
     console.log(`Backend is running on http://localhost:${PORT}`);
 });
+

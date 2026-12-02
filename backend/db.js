@@ -1,0 +1,9 @@
+
+//sets up connection between postgres and backend
+require('dotenv').config();
+const { Client } = require('pg');
+
+const client = new Client({ connectionString: process.env.DATABASE_URL });
+client.connect();
+
+module.exports = client;
