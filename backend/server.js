@@ -102,6 +102,7 @@ app.get('/api/games', async (req, res) => {
 
         // Send the game results to the frontend
         res.json(games);
+        
     } catch (error) {
         // show details in the backend terminal for debugging
         console.error(error.message);
