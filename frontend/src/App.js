@@ -110,6 +110,18 @@ function App() {
                             {/* button that submits the login form */}
                             <button type="submit">Login</button>
                         </form>
+                        {/* form that creates a new account with the backend */}
+                        <h2>create account</h2>
+                        <form method="post" action="http://localhost:3001/register">
+                            {/* new username input */}
+                            <input type="text" name="username" placeholder="new username" required />
+
+                            {/* new password input */}
+                            <input type="password" name="password" placeholder="new password" required />
+
+                            {/* button that submits the create account form */}
+                            <button type="submit">Create Account</button>
+                        </form>
                     </section>
                 )}
                 

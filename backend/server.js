@@ -118,6 +118,39 @@ const PORT = 3001;
 // address of React frontend which redirects user back after login
 const FRONTEND = process.env.FRONTEND_URL;
 
+// created the account and stores the username and password in the Postgres database
+app.post('/register', function(req, res, next) {
+    const username = req.body.username;
+    const password = req.body.password;
+    // checks to see if password and username were left blank redirects if blank
+    if (!username || !password) {
+        return res.redirect(FRONTEND + '/?err='+"Cannot leave username or password empty");
+    }
+    // check to see if username entered is already being used in database
+    client.query('SELECT username FROM users where username=$1', [username], function(err, result){
+        if (err){
+            console.log("unable to query SELECT");
+            return next(err);
+        }
+
+        if (result.rows.length > 0) {
+            return res.redirect(FRONTEND + '/?err=' + "Username is already in use, try again");
+        }
+        // hashes the password using bcrypt
+        const hashedPassword = bcrypt.hashSync(password, 10);
+
+        // succesfully adds the username and password to databse for login
+        client.query('INSERT INTO users (username, password) VALUES ($1, $2)', [username, hashedPassword], function(err,result){
+            if (err) {
+                console.log("unsable to query INSERT");
+                return next(err);
+            }
+            console.log("Account Created", username);
+            return res.redirect(FRONTEND + '/?created=' + 'Account was succesfully created!');
+        })
+    })
+})
+
 //Redirects to login and checks the database for Username and Password
 app.post('/login', function(req, res, next) {
   const username = req.body.username;
