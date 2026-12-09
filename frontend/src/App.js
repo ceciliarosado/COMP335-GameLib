@@ -20,12 +20,7 @@ function App() {
     const loginMessage = params.get('msg');
     // tracks whether games are currently loading
     const [loading, setLoading] = useState(false);
-    //runs when the user clicks the search button
-    function handleSearch() {
-        //save the current search text as the submitted search
-        setSubmittedSearch(searchText);
-    }
-    // Function that searches for games using the backend
+    // Function that searches for games, async because it waits for backend response with await
     async function handleSearch() {
 
         // Make sure the search box isn't empty
