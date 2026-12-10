@@ -27,10 +27,52 @@ const client = require('./db');
 app.use(express.urlencoded({ extended: false }));
 
 // allows requests from the frontend during development
-app.use(cors());
+app.use(cors({ origin: process.env.FRONTEND_URL, credentials: true })) // line Written by Claue Code -FZD
 
 // allows the server to read JSON request bodies
 app.use(express.json());
+
+app.use(session({
+    secret: process.env.SESSION_SECRET, resave: false, saveUninitialized: false
+}));
+
+app.use(passport.authenticate('session'));
+passport.use(new LocalStrategy(function(username, password, done){
+    client.query('SELECT id, username, password FROM users where username=$1', [username], function(err, result){
+        if (err){
+            console.log("unable to query SELECT")
+            return done(err);
+        }
+
+        if (result.rows.length === 0) {
+            console.log('User does not exsist');
+            return done(null,false);
+        }
+
+        if (!bcrypt.compareSync(password, result.rows[0].password)){
+            console.log("Incorrect password");
+            return done(null, false);
+        }
+
+        console.log("Successful login", result.rows[0].username);
+        return done(null, result.rows[0]);
+
+    })
+}));
+
+passport.serializeUser(function(user, done) {
+    done(null, user.id);
+});
+
+passport.deserializeUser(function(id, done){
+    client.query('SELECT id, username FROM users where id=$1', [id], function(err, result){
+        if (err) {
+            return done(err);
+        }
+        done(null, result.rows[0]);
+    })
+});
+
 // Get an access token from Twitch
 async function getAccessToken() {
     // Send a POST request to Twitch's OAuth endpoint
@@ -151,27 +193,31 @@ app.post('/register', function(req, res, next) {
     })
 })
 
-//Redirects to login and checks the database for Username and Password
-app.post('/login', function(req, res, next) {
-  const username = req.body.username;
-  const password = req.body.password;
-  client.query('SELECT password FROM users where username=$1', [username], function(err, result){
-    if (err) {
-      console.log("unable to query SELECT");
-      return next(err);
-    }
-    // runs a query that checks datahase for any matching rows
-    if (result.rows.length === 0) {
-      return res.redirect(FRONTEND + '/?err=' + 'User does not exist');
-    }
-    // Checks for password in database for a matching value
-    if (!bcrypt.compareSync(password, result.rows[0].password)) {
-      return res.redirect(FRONTEND + '/?err=' + 'Incorrect password');
-    }
-    console.log("Successful login", username);
+//Redirects to login and checks the database for username and password
+app.post('/login', passport.authenticate('local', {
+    // username or password is wrong, send user back to the login
+    failureRedirect: FRONTEND + '/?err=' + 'Incorrect username or password'// line from Claude Code - FZD
+}), function(req, res, next) {
+    // login worked and passport saved the user in the session
+    console.log("Logged in as", req.user.username);
     return res.redirect(FRONTEND + '/?msg=' + 'Login successful');
-  })
-})
+});
+
+app.get('/whoami', function(req,res) {
+    if (req.user) {
+        return res.json({ loggenIn: true, username: req.user.username });// line written by Claude Code- FZD
+    }
+    return res.json({ loggedIn: fakse }); // line written by Claude Code -FZD
+});
+
+app.get('/logout', function(req, res, next){
+    req.logout(function(err) {
+        if (err){
+            return next(err);
+        }
+        return res.redirect(FRONTEND + '/');
+    });
+});
 
 // starts the backend server
 app.listen(PORT, () => {

@@ -64,6 +64,18 @@ function App() {
             <header>
                 <h1>GameLiB</h1>
                 <p>your personal game collection</p>
+                {/* small log out button in the top right corner (only shows when logged in) */}
+                {loginMessage && (
+                    <form
+                        method="get"
+                        action="http://localhost:3001/logout"
+                        style={{ position: 'absolute', top: '10px', right: '10px' }}
+                        >
+                        <button type="submit" style={{ fontSize: '12px', padding: '4px 8px' }}>
+                            Log Out
+                        </button>
+                    </form>
+                )}
             </header>
 
             {/* the navigation bar contains links to different sections/pages */}
@@ -124,6 +136,7 @@ function App() {
                 {loginMessage && (
                     <section>
                         <h2>find a game</h2>
+                        
 
                         {/* search input */}
                         <input
