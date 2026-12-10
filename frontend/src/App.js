@@ -2,7 +2,7 @@
 
 // imports React so this file can use JSX
 // useState lets the component remmeber a value and update page when the value changes
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 
 // defines the App component, which describes the page's content
 function App() {
@@ -18,6 +18,20 @@ function App() {
     const loginError = params.get('err');
     // stores sucess message
     const loginMessage = params.get('msg');
+    // stores username of who logged in
+    const accountMessage = params.get('created');
+    const [user, setUser] = useState(null);  
+    // when loading the page asks the backend who is logged in (Written with assistance of Claude -FZD)
+    useEffect(() => {
+        fetch('http://localhost:3001/whoami', { credentials: 'include'})
+        .then((response) => response.json())
+        .then((data) => {
+            if (data.loggedIn) {
+                setUser(data.username);
+            }
+        })
+        .catch((error) => console.error('Error with login check:', error));
+    }, []);
     // tracks whether games are currently loading
     const [loading, setLoading] = useState(false);
     // Function that searches for games, async because it waits for backend response with await
@@ -65,7 +79,7 @@ function App() {
                 <h1>GameLiB</h1>
                 <p>your personal game collection</p>
                 {/* small log out button in the top right corner (only shows when logged in) */}
-                {loginMessage && (
+                {user && (
                     <form
                         method="get"
                         action="http://localhost:3001/logout"
@@ -96,12 +110,15 @@ function App() {
                 </p>
 
                 {/* a section for login */}
-                {!loginMessage && (
+                {!user && (
                     <section>
                         <h2>Login</h2>
 
                         {/* display the error message from the backend (if there is one) */}
                         {loginError && <p style={{ color: 'red' }}>{loginError}</p>}
+
+                        {/* display the message after an account is created (if there is one) */}
+                        {accountMessage && <p>{accountMessage}</p>}
 
                         {/* display the success message from the backend (if there is one) */}
                         {loginMessage && <p>{loginMessage}</p>}
@@ -133,7 +150,7 @@ function App() {
                 )}
                 
                 {/* a section for searching for games */}
-                {loginMessage && (
+                {user && (
                     <section>
                         <h2>find a game</h2>
                         

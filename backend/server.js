@@ -10,7 +10,7 @@ const cors = require('cors');
 // creates the Express application
 const app = express();
 
-//imports bjcrpytjs to check hashed passwords when logging in
+//imports bcrpytjs to check hashed passwords when logging in
 const bcrypt = require('bcryptjs');
 
 // creates the Express session so the server remembers a users log-ins between redirects
@@ -45,7 +45,7 @@ passport.use(new LocalStrategy(function(username, password, done){
         }
 
         if (result.rows.length === 0) {
-            console.log('User does not exsist');
+            console.log('User does not exist');
             return done(null,false);
         }
 
@@ -181,10 +181,10 @@ app.post('/register', function(req, res, next) {
         // hashes the password using bcrypt
         const hashedPassword = bcrypt.hashSync(password, 10);
 
-        // succesfully adds the username and password to databse for login
+        // sucessfully adds the username and password to databse for login
         client.query('INSERT INTO users (username, password) VALUES ($1, $2)', [username, hashedPassword], function(err,result){
             if (err) {
-                console.log("unsable to query INSERT");
+                console.log("unable to query INSERT");
                 return next(err);
             }
             console.log("Account Created", username);
@@ -205,9 +205,9 @@ app.post('/login', passport.authenticate('local', {
 
 app.get('/whoami', function(req,res) {
     if (req.user) {
-        return res.json({ loggenIn: true, username: req.user.username });// line written by Claude Code- FZD
+        return res.json({ loggedIn: true, username: req.user.username });// line written by Claude Code- FZD
     }
-    return res.json({ loggedIn: fakse }); // line written by Claude Code -FZD
+    return res.json({ loggedIn: false }); // line written by Claude Code -FZD
 });
 
 app.get('/logout', function(req, res, next){
