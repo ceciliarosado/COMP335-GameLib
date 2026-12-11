@@ -131,7 +131,7 @@ app.get('/api/games', async (req, res) => {
                 'Content-Type': 'text/plain'
             },
             // ask IGDB for matching game names and release dates
-            body: `search "${searchText}"; fields name, first_release_date; limit 10;`
+            body: `search "${searchText}"; fields name, first_release_date, cover.image_id; limit 10;`
         });
 
         // check whether IGDB accepted the request
@@ -207,7 +207,7 @@ app.get('/whoami', function(req,res) {
     if (req.user) {
         return res.json({ loggedIn: true, username: req.user.username });// line written by Claude Code- FZD
     }
-    return res.json({ loggedIn: false }); // line written by Claude Code -FZD
+    return res.json({ loggedIn: false });
 });
 
 app.get('/logout', function(req, res, next){
@@ -218,6 +218,73 @@ app.get('/logout', function(req, res, next){
         return res.redirect(FRONTEND + '/');
     });
 });
+
+// adds a game to the user's library with a status (playing, want_to_play, or completed)
+app.post('/api/library', function(req, res, next) {
+    // stop if nobody is logged in
+    if (!req.user) {
+        return res.status(401).json({ error: 'You must be logged in' });
+    }
+
+    const igdbId = req.body.igdb_id;
+    const name = req.body.name;
+    const status = req.body.status;
+
+    // stop if the status is not one of the three lists
+    if (!['playing', 'want_to_play', 'completed'].includes(status)) {
+        return res.status(400).json({ error: 'Invalid status' });
+    }
+
+    // saves the game in the games table (query written by Cluade)-FZD
+    client.query('INSERT INTO games (igdb_id, name) VALUES ($1, $2) ON CONFLICT (igdb_id) DO NOTHING', [igdbId, name], function(err, result){ 
+        if (err) {
+            console.log("unable to query INSERT games");
+            return next(err);
+        }
+
+        // adds the game to this user's library, or moves it to the new list if it's already there (query written using Claude)- FZD
+        client.query('INSERT INTO user_games (user_id, igdb_id, status) VALUES ($1, $2, $3) ON CONFLICT (user_id, igdb_id) DO UPDATE SET status = EXCLUDED.status', [req.user.id, igdbId, status], function(err, result){
+            if (err) {
+                console.log("unable to query INSERT user_games");
+                return next(err);
+            }
+            console.log("Added", name, "to", status, "for", req.user.username);
+            return res.json({ msg: name + ' added to your library' });
+        })
+    })
+});
+
+// returns the logged-in user's games for one list
+app.get('/api/library', function(req, res, next) {
+    // stop if nobody is logged in
+    if (!req.user) {
+        return res.status(401).json({ error: 'You must be logged in' });
+    }
+
+    const status = req.query.status;
+
+    // gets this user's games with that status (Query written by Claude-FZD)
+    client.query('SELECT g.igdb_id, g.name, ug.status, ug.rating FROM user_games ug JOIN games g ON g.igdb_id = ug.igdb_id WHERE ug.user_id = $1 AND ug.status = $2 ORDER BY ug.added_at DESC', [req.user.id, status], function(err, result){
+        if (err) {
+            console.log("unable to query SELECT library");
+            return next(err);
+        }
+        return res.json(result.rows);
+    })
+});
+
+useEffect(() => {
+    if (currentPage === '/playing'){
+        fetch('http://localhost/3001/api/library?status=playing', {crednetials: 'include'})
+        .then((response) => response.json())
+        .then((date) => {
+            if (Array.isArray(data)) {
+                setPlayingGames(data);
+            }
+        })
+        .catch((error) => console.error('Error loading games currently playing:', error));
+    }
+}, []);
 
 // starts the backend server
 app.listen(PORT, () => {

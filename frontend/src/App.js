@@ -14,6 +14,8 @@ function App() {
     const [games, setGames] = useState([]);
     // reads the error/success message from the backend
     const params = new URLSearchParams(window.location.search);
+    // show the page according to the /(page name)
+    const currentPage = window.location.pathname;
     // stores error message
     const loginError = params.get('err');
     // stores sucess message
@@ -71,6 +73,26 @@ function App() {
             setLoading(false);
         }
     }
+    const [libraryMessage, setlibraryMessage] = useState('');
+
+    async function addToLibrary(game, status){
+        try {
+            const response = await fetch('http://localhost:3001/api/library', {
+                method: 'POST',
+                credentials: 'include',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({ igdb_id: game.id, name: game.name, status: status })
+            });
+
+            const data = await response.json();
+
+            setlibraryMessage(data.msg || data.error);
+        }
+        catch (error) {
+            console.error('Error adding game:', error);
+        }
+    };
+
     // returns the JSX that React will display
     return (
         <div>
@@ -172,6 +194,9 @@ function App() {
                         {/* display a message while games are loading */}
                         {loading && <p>Searching games...</p>}
 
+                        {/* display the message after a game is added to the library */}
+                        {libraryMessage && <p>{libraryMessage}</p>}
+
                         {/* display the games returned by igdb */}
                         <div>
                             {/*.map processes every item in the arrat */}
@@ -181,6 +206,8 @@ function App() {
                                 <div key={game.id}>
                                     {/* display the game's name */}
                                     <h3>{game.name}</h3>
+                                     {/* button that adds this game to the playing list */}
+                                    <button onClick={() => addToLibrary(game, 'playing')}>Add to Playing</button>
                                 </div>
                             ))}
                         </div>
