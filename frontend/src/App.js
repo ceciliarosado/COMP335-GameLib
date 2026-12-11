@@ -73,6 +73,21 @@ function App() {
             setLoading(false);
         }
     }
+    const [playingGames, setPlayingGames] = useState([]);
+
+    useEffect(() => {
+        if (currentPage === '/playing'){
+            fetch('http://localhost:3001/api/library?status=playing', { credentials: 'include'})
+            .then((response) => response.json())
+            .then((data) => {
+                if (Array.isArray(data)) {
+                    setPlayingGames(data);
+                }
+            })
+            .catch((error) => console.error('Error loading games currently playing:', error));
+        }
+    }, []);
+
     const [libraryMessage, setlibraryMessage] = useState('');
 
     async function addToLibrary(game, status){
@@ -81,7 +96,7 @@ function App() {
                 method: 'POST',
                 credentials: 'include',
                 headers: {'Content-Type': 'application/json'},
-                body: JSON.stringify({ igdb_id: game.id, name: game.name, status: status })
+                body: JSON.stringify({ igdb_id: game.id, name: game.name, status: status, cover_image_id: game.cover ? game.cover.image_id : null })
             });
 
             const data = await response.json();
@@ -203,11 +218,52 @@ function App() {
                             {games.map((game) => (
                                 // create a separate element for each game
                                 //each game gets its unique key based on its IGDB id
-                                <div key={game.id}>
+                                <div key={game.id} style={{ marginBottom: '30px'}}>
+                                    {/* puts the cover and button side by side, centered vertically */}
+                                    <div style={{ display: 'flex', alignItems: 'center', gap: '30px' }}>
                                     {/* display the game's name */}
                                     <h3>{game.name}</h3>
+                                    {/* display the game's cover (only if IGDB has one) */}
+                                    {game.cover && (
+                                        <img
+                                            src={`https://images.igdb.com/igdb/image/upload/t_cover_small/${game.cover.image_id}.jpg`}
+                                            alt={game.name}
+                                        />
+                                    )}
                                      {/* button that adds this game to the playing list */}
                                     <button onClick={() => addToLibrary(game, 'playing')}>Add to Playing</button>
+                                    </div>
+                                </div>
+                            ))}
+                        </div>
+                    </section>
+                )}
+                
+                {/* a section that lists the games in the user's playing list */}
+                {user && currentPage === '/playing' && (
+                    <section>
+                        <h2>Currently Playing</h2>
+
+                        {/* display a message if the playing list is empty */}
+                        {playingGames.length === 0 && <p>You have no games in your playing list yet.</p>}
+
+                        {/* display the playing list as a grid of game cards */}
+                        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(200px, 1fr))', gap: '20px' }}>
+                            {playingGames.map((game) => (
+                                // each game gets its own card, with a unique key based on its IGDB id
+                                <div key={game.igdb_id} style={{ textAlign: 'center' }}>
+                                    {/* display the game's name */}
+                                    <h3>{game.name}</h3>
+                                    {/* display the game's full cover art (only if one was saved) */}
+                                    {game.cover_image_id && (
+                                        <img
+                                            src={`https://images.igdb.com/igdb/image/upload/t_cover_big/${game.cover_image_id}.jpg`}
+                                            alt={game.name}
+                                            style={{ width: '100%' }}
+                                        />
+                                    )}
+                                    {/* display the date the game was added to the list */}
+                                    <p>Added: {new Date(game.added_at).toLocaleDateString()}</p>
                                 </div>
                             ))}
                         </div>

@@ -229,6 +229,7 @@ app.post('/api/library', function(req, res, next) {
     const igdbId = req.body.igdb_id;
     const name = req.body.name;
     const status = req.body.status;
+    const coverImageId = req.body.cover_image_id;
 
     // stop if the status is not one of the three lists
     if (!['playing', 'want_to_play', 'completed'].includes(status)) {
@@ -236,7 +237,7 @@ app.post('/api/library', function(req, res, next) {
     }
 
     // saves the game in the games table (query written by Cluade)-FZD
-    client.query('INSERT INTO games (igdb_id, name) VALUES ($1, $2) ON CONFLICT (igdb_id) DO NOTHING', [igdbId, name], function(err, result){ 
+    client.query('INSERT INTO games (igdb_id, name, cover_image_id) VALUES ($1, $2, $3) ON CONFLICT (igdb_id) DO UPDATE SET cover_image_id = EXCLUDED.cover_image_id', [igdbId, name, coverImageId], function(err, result){ 
         if (err) {
             console.log("unable to query INSERT games");
             return next(err);
@@ -264,7 +265,7 @@ app.get('/api/library', function(req, res, next) {
     const status = req.query.status;
 
     // gets this user's games with that status (Query written by Claude-FZD)
-    client.query('SELECT g.igdb_id, g.name, ug.status, ug.rating FROM user_games ug JOIN games g ON g.igdb_id = ug.igdb_id WHERE ug.user_id = $1 AND ug.status = $2 ORDER BY ug.added_at DESC', [req.user.id, status], function(err, result){
+    client.query('SELECT g.igdb_id, g.name, g.cover_image_id, ug.status, ug.rating, ug.added_at FROM user_games ug JOIN games g ON g.igdb_id = ug.igdb_id WHERE ug.user_id = $1 AND ug.status = $2 ORDER BY ug.added_at DESC', [req.user.id, status], function(err, result){
         if (err) {
             console.log("unable to query SELECT library");
             return next(err);
@@ -272,19 +273,6 @@ app.get('/api/library', function(req, res, next) {
         return res.json(result.rows);
     })
 });
-
-useEffect(() => {
-    if (currentPage === '/playing'){
-        fetch('http://localhost/3001/api/library?status=playing', {crednetials: 'include'})
-        .then((response) => response.json())
-        .then((date) => {
-            if (Array.isArray(data)) {
-                setPlayingGames(data);
-            }
-        })
-        .catch((error) => console.error('Error loading games currently playing:', error));
-    }
-}, []);
 
 // starts the backend server
 app.listen(PORT, () => {
