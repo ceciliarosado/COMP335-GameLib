@@ -16,6 +16,20 @@ function App() {
     const params = new URLSearchParams(window.location.search);
     // show the page according to the /(page name)
     const currentPage = window.location.pathname;
+
+    const pageStatuses = { 
+        '/playing' : 'playing',
+        '/want-to-play' : 'want_to_play',
+        '/completed' : 'completed'
+    };
+
+    const currentStatus = pageStatuses[currentPage];
+
+    const pageTitles = {
+        '/playing' : 'Playing',
+        '/want-to-play' : 'Want to Play',
+        '/completed': 'Completed'
+    };
     // stores error message
     const loginError = params.get('err');
     // stores sucess message
@@ -73,15 +87,15 @@ function App() {
             setLoading(false);
         }
     }
-    const [playingGames, setPlayingGames] = useState([]);
+    const [libraryGames, setLibraryGames] = useState([]);
 
     useEffect(() => {
-        if (currentPage === '/playing'){
-            fetch('http://localhost:3001/api/library?status=playing', { credentials: 'include'})
+        if (currentStatus){
+            fetch(`http://localhost:3001/api/library?status=${currentStatus}`, { credentials: 'include'})
             .then((response) => response.json())
             .then((data) => {
                 if (Array.isArray(data)) {
-                    setPlayingGames(data);
+                    setLibraryGames(data);
                 }
             })
             .catch((error) => console.error('Error loading games currently playing:', error));
@@ -125,7 +139,7 @@ function App() {
             });
 
             if (response.ok) {
-                setPlayingGames(playingGames.filter((game) => game.igdb_id !== igdbId));
+                setLibraryGames(libraryGames.filter((game) => game.igdb_id !== igdbId));
             }
         }
         catch (error){
@@ -258,6 +272,10 @@ function App() {
                                     )}
                                      {/* button that adds this game to the playing list */}
                                     <button onClick={() => addToLibrary(game, 'playing')}>Add to Playing</button>
+                                    {/* button that adds this game to the want to play list */}
+                                    <button onClick={() => addToLibrary(game, 'want_to_play')}>Add to Want to Play</button>
+                                    {/* button that adds this game to the completed list */}
+                                    <button onClick={() => addToLibrary(game, 'completed')}>Add to Completed</button>
                                     </div>
                                 </div>
                             ))}
@@ -266,16 +284,16 @@ function App() {
                 )}
                 
                 {/* a section that lists the games in the user's playing list */}
-                {user && currentPage === '/playing' && (
+                {user && currentStatus && (
                     <section>
-                        <h2>Currently Playing</h2>
+                        <h2>{pageTitles[currentPage]}</h2>
 
                         {/* display a message if the playing list is empty */}
-                        {playingGames.length === 0 && <p>You have no games in your playing list yet.</p>}
+                        {libraryGames.length === 0 && <p>You have no games in your {pageTitles[currentPage]} list yet.</p>}
 
                         {/* display the playing list as a grid of game cards */}
                         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(200px, 1fr))', gap: '20px' }}>
-                            {playingGames.map((game) => (
+                            {libraryGames.map((game) => (
                                 // each game gets its own card, with a unique key based on its IGDB id
                                 <div key={game.igdb_id} style={{ textAlign: 'center' }}>
                                     {/* display the game's name */}
