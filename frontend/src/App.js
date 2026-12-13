@@ -88,6 +88,15 @@ function App() {
         }
     }, []);
 
+    // reloads page to display the games played after adding
+    useEffect(() => {
+        window.addEventListener('pageshow', (event) => {
+            if (event.persisted) {
+                window.location.reload();
+            }
+        });
+    }, []);
+
     const [libraryMessage, setlibraryMessage] = useState('');
 
     async function addToLibrary(game, status){
@@ -106,6 +115,23 @@ function App() {
         catch (error) {
             console.error('Error adding game:', error);
         }
+    };
+
+    async function removeFromLibrary(igdbId){
+        try {
+            const response = await fetch(`http://localhost:3001/api/library/${igdbId}`,{
+                method: 'DELETE',
+                credentials: 'include'
+            });
+
+            if (response.ok) {
+                setPlayingGames(playingGames.filter((game) => game.igdb_id !== igdbId));
+            }
+        }
+        catch (error){
+            console.error('Error removing game:', error);
+        }
+
     };
 
     // returns the JSX that React will display
@@ -264,6 +290,8 @@ function App() {
                                     )}
                                     {/* display the date the game was added to the list */}
                                     <p>Added: {new Date(game.added_at).toLocaleDateString()}</p>
+                                    {/* button that removes this game from the playing list */}
+                                    <button onClick={() => removeFromLibrary(game.igdb_id)}>Remove from List</button>
                                 </div>
                             ))}
                         </div>

@@ -259,7 +259,7 @@ app.post('/api/library', function(req, res, next) {
 app.get('/api/library', function(req, res, next) {
     // stop if nobody is logged in
     if (!req.user) {
-        return res.status(401).json({ error: 'You must be logged in' });
+        return res.status(401).json({ error: 'Login before trying again' });
     }
 
     const status = req.query.status;
@@ -271,6 +271,28 @@ app.get('/api/library', function(req, res, next) {
             return next(err);
         }
         return res.json(result.rows);
+    })
+});
+
+app.delete('/api/library/:igdbId', function(req, res, next){
+    if (!req.user) {
+        return res.status(401).json({error: 'Login before trying again'});
+    }
+
+    const igdbId = req.params.igdbId;
+
+    client.query('DELETE FROM user_games WHERE user_id = $1 AND igdb_id = $2', [req.user.id, igdbId], function (err, result){
+        if (err) {
+            console.log('unable to query DELETE');
+            return next(err);
+        }
+        
+        if (result.rowCount == 0){
+            return res.stats(401).json({ error: 'Game not found in your library' });
+        }
+
+        console.log("Removed", igdbId, "For", req.user.username);
+        return res.json({ msg: 'Game removed from your library'});
     })
 });
 
