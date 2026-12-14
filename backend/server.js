@@ -32,8 +32,16 @@ app.use(cors({ origin: process.env.FRONTEND_URL, credentials: true })) // line W
 // allows the server to read JSON request bodies
 app.use(express.json());
 
+// true when running on Render, false when running locally
+const isProduction = process.env.NODE_ENV === 'production';
+
+// Render runs the backend behind a proxy, which secure cookies need to know about
+app.set('trust proxy', 1);
+
 app.use(session({
-    secret: process.env.SESSION_SECRET, resave: false, saveUninitialized: false
+    secret: process.env.SESSION_SECRET, resave: false, saveUninitialized: false,
+    // on Render: cookie only sent over https, and allowed between the frontend and backend sites
+    cookie: { secure: isProduction, sameSite: isProduction ? 'none' : 'lax' }
 }));
 
 app.use(passport.authenticate('session'));
@@ -155,7 +163,7 @@ app.get('/api/games', async (req, res) => {
 
 
 // sets the port the backend will use
-const PORT = 3001;
+const PORT = process.env.PORT || 3001;
 
 // address of React frontend which redirects user back after login
 const FRONTEND = process.env.FRONTEND_URL;
