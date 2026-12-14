@@ -39,7 +39,7 @@ function App() {
     const [user, setUser] = useState(null);  
     // when loading the page asks the backend who is logged in (Written with assistance of Claude -FZD)
     useEffect(() => {
-        fetch('http://localhost:3001/whoami', { credentials: 'include'})
+        fetch(`${BACKEND}/whoami`, { credentials: 'include'})
         .then((response) => response.json())
         .then((data) => {
             if (data.loggedIn) {
@@ -67,7 +67,7 @@ function App() {
         try {
             //send a request to the backend with the search term
             const response = await fetch(
-                `http://localhost:3001/api/games?search=${encodeURIComponent(searchText)}`
+                `${BACKEND}/api/games?search=${encodeURIComponent(searchText)}`
             );
 
             // convert the response into JavaScript data
@@ -91,7 +91,7 @@ function App() {
 
     useEffect(() => {
         if (currentStatus){
-            fetch(`http://localhost:3001/api/library?status=${currentStatus}`, { credentials: 'include'})
+            fetch(`${BACKEND}/api/library?status=${currentStatus}`, { credentials: 'include'})
             .then((response) => response.json())
             .then((data) => {
                 if (Array.isArray(data)) {
@@ -115,7 +115,7 @@ function App() {
 
     async function addToLibrary(game, status){
         try {
-            const response = await fetch('http://localhost:3001/api/library', {
+            const response = await fetch(`${BACKEND}/api/library`, {
                 method: 'POST',
                 credentials: 'include',
                 headers: {'Content-Type': 'application/json'},
@@ -133,7 +133,7 @@ function App() {
 
     async function removeFromLibrary(igdbId){
         try {
-            const response = await fetch(`http://localhost:3001/api/library/${igdbId}`,{
+            const response = await fetch(`${BACKEND}/api/library/${igdbId}`,{
                 method: 'DELETE',
                 credentials: 'include'
             });
@@ -159,7 +159,7 @@ function App() {
                 {user && (
                     <form
                         method="get"
-                        action="http://localhost:3001/logout"
+                        action={`${BACKEND}/logout`}
                         style={{ position: 'absolute', top: '10px', right: '10px' }}
                         >
                         <button type="submit" style={{ fontSize: '12px', padding: '4px 8px' }}>
@@ -201,7 +201,7 @@ function App() {
                         {loginMessage && <p>{loginMessage}</p>}
 
                         {/* login form that sends the username and password to the backend */}
-                        <form method="post" action="http://localhost:3001/login">
+                        <form method="post" action={`${BACKEND}/login`}>
                             {/* username input */}
                             <input type="text" name="username" placeholder="username" />
 
@@ -213,7 +213,7 @@ function App() {
                         </form>
                         {/* form that creates a new account with the backend */}
                         <h2>create account</h2>
-                        <form method="post" action="http://localhost:3001/register">
+                        <form method="post" action={`${BACKEND}/register`}>
                             {/* new username input */}
                             <input type="text" name="username" placeholder="new username" required />
 
