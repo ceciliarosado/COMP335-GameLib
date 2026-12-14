@@ -6,6 +6,7 @@
 # build files
 dist/
 build/
+node_modules/
 
 # system files
 .DS_Store
@@ -13,3 +14,4 @@ Thumbs.db
 
 # editor settings
 .vscode/
+
