@@ -213,7 +213,7 @@ function App() {
                         </form>
                         {/* form that creates a new account with the backend */}
                         <h2>create account</h2>
-                        <form method="post" action={`${BACKEND}/register`}>
+                        <form method="post" action={`${BACKEND}register`}>
                             {/* new username input */}
                             <input type="text" name="username" placeholder="new username" required />
 
