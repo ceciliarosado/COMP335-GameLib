@@ -3,7 +3,7 @@
 // imports React so this file can use JSX
 // useState lets the component remmeber a value and update page when the value changes
 import React, { useState, useEffect } from 'react';
-const BACKEND = window.location.hostname === 'localhost' ? 'http://localhost:3001' : 'https://comp335-gamelib.onrender.com/';
+const BACKEND = window.location.hostname === 'localhost' ? 'http://localhost:3001' : 'https://comp335-gamelib.onrender.com';
 // defines the App component, which describes the page's content
 function App() {
     // stores the text entered in the search field in an empty string
@@ -213,7 +213,7 @@ function App() {
                         </form>
                         {/* form that creates a new account with the backend */}
                         <h2>create account</h2>
-                        <form method="post" action={`${BACKEND}register`}>
+                        <form method="post" action={`${BACKEND}/register`}>
                             {/* new username input */}
                             <input type="text" name="username" placeholder="new username" required />
 
