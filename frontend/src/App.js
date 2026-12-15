@@ -3,6 +3,8 @@
 // imports React so this file can use JSX
 // useState lets the component remmeber a value and update page when the value changes
 import React, { useState, useEffect } from 'react';
+import GameInfo from './GameInfo';
+
 const BACKEND = window.location.hostname === 'localhost' ? 'http://localhost:3001' : 'https://comp335-gamelib.onrender.com';
 // defines the App component, which describes the page's content
 function App() {
@@ -12,10 +14,18 @@ function App() {
     const [submittedSearch, setSubmittedSearch] = useState('');
     // atores the games returned by IGDB in an empty array
     const [games, setGames] = useState([]);
+
+    
     // reads the error/success message from the backend
     const params = new URLSearchParams(window.location.search);
     // show the page according to the /(page name)
     const currentPage = window.location.pathname;
+
+    // get the game id from the url
+    const gameId = currentPage.substring(1);
+    
+    // check whether the url contains only digits
+    const isGamePage = /^\d+$/.test(gameId);
 
     const pageStatuses = { 
         '/playing' : 'playing',
@@ -147,7 +157,8 @@ function App() {
         }
 
     };
-
+	let gameContent; //stores the search results or selected games details
+	
     // returns the JSX that React will display
     return (
         <div>
@@ -226,8 +237,8 @@ function App() {
                     </section>
                 )}
                 
-                {/* a section for searching for games */}
-                {user && (
+                {/* a section for searching for games , checks that the user is on the home page*/}
+                {user && currentPage === '/' && (
                     <section>
                         <h2>find a game</h2>
                         
@@ -250,19 +261,19 @@ function App() {
                         {loading && <p>Searching games...</p>}
 
                         {/* display the message after a game is added to the library */}
-                        {libraryMessage && <p>{libraryMessage}</p>}
+                        {/* {libraryMessage && <p>{libraryMessage}</p>} */}
 
-                        {/* display the games returned by igdb */}
-                        <div>
+                        {/* display the games returned by igdb in a grid format */}
+                        <div className = "game-grid">
                             {/*.map processes every item in the arrat */}
                             {games.map((game) => (
                                 // create a separate element for each game
                                 //each game gets its unique key based on its IGDB id
-                                <div key={game.id} style={{ marginBottom: '30px'}}>
-                                    {/* puts the cover and button side by side, centered vertically */}
-                                    <div style={{ display: 'flex', alignItems: 'center', gap: '30px' }}>
-                                    {/* display the game's name */}
-                                    <h3>{game.name}</h3>
+                               <div className = "game-card" key={game.id} >
+                               		{/*display the games name as a clickable link that will bring them to a url containing IGDBs game id*/}
+                           			<h3 className = "game-title">
+                                    	<a href={'/' + game.id}>{game.name}</a>
+                                    </h3>
                                     {/* display the game's cover (only if IGDB has one) */}
                                     {game.cover && (
                                         <img
@@ -270,19 +281,24 @@ function App() {
                                             alt={game.name}
                                         />
                                     )}
-                                     {/* button that adds this game to the playing list */}
-                                    <button onClick={() => addToLibrary(game, 'playing')}>Add to Playing</button>
-                                    {/* button that adds this game to the want to play list */}
-                                    <button onClick={() => addToLibrary(game, 'want_to_play')}>Add to Want to Play</button>
-                                    {/* button that adds this game to the completed list */}
-                                    <button onClick={() => addToLibrary(game, 'completed')}>Add to Completed</button>
-                                    </div>
+                            
                                 </div>
                             ))}
                         </div>
                     </section>
                 )}
-                
+              {/*this sections displays game's information */}
+              {user && isGamePage && (
+                  <section>
+                      {libraryMessage && <p>{libraryMessage}</p>}
+
+                      <GameInfo
+                          gameId={gameId}
+                          BACKEND={BACKEND}
+                          addToLibrary={addToLibrary}
+                      />
+                  </section>
+              )}
                 {/* a section that lists the games in the user's playing list */}
                 {user && currentStatus && (
                     <section>

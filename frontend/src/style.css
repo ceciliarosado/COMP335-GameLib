@@ -1,25 +1,23 @@
 
-
-
 /* STYLES ENTIRE PAGE */
 body {
     margin: 0; 
     font-family: Arial, sans-serif;
-    background-color: #000000; /* black */
-    color: #f5f5f5; /* default text color to light gray */
+    background-color: #000000; 
+    color: #f5f5f5; 
 }
 
-/* STYLES THE HEADER AREA AT TOP OF THE PAGE*/
+/* STYLES THE HEADER AREA AT TOP OF THE PAGE */
 header {
-    padding: 24px; /* adds space inside the header */
-    text-align: center; /* centers the text in the header */
-    background-color: #000000; /* lighter grey */
+    padding: 24px; 
+    text-align: center; 
+    background-color: #000000; 
 }
 
 /* STYLES GameLiB TITLE */
 h1 {
-    margin: 0; /* removes the default space around the title */
-    color: #089c0a; /* makes the title green */
+    margin: 0; 
+    color: #089c0a; 
 }
 
 /* STYLES THE PARAGRAPH INSIDE HEADER */
@@ -29,52 +27,173 @@ header p {
 
 /* styles the navigation bar */
 nav {
-    display: flex; /* places the navigation links in a row */
-    justify-content: center; /* centers the group of links */
-    gap: 24px; /* adds space between each link */
-    padding: 16px; /* adds space inside the navigation bar */
-    background-color: #3a3a3a; /* sets the navigation bar's background color */
+    display: flex; 
+    justify-content: center; 
+    gap: 24px; 
+    padding: 16px; 
+    background-color: #3a3a3a; 
 }
 
 /* STYLES LINKS INSIDE NAVIGATION BAR */
 nav a {
-    color: #f5f5f5; /* makes the links light gray */
-    text-decoration: none; /* removes the default underline from links */
+    color: #f5f5f5; 
+    text-decoration: none; 
 }
 
 /* CHANGES LINK APPEARANCE WHEN HOVERING */
 nav a:hover {
-    color: #089c0a; /* changes the link to green on hover */
+    color: #089c0a; 
 }
 
 /* STYLES MAIN CONTENT AREA */
 main {
-    padding: 24px; /* adds space around the content inside main */
+    padding: 24px; 
 }
+
 /* STYLES EACH CONTENT SECTION */
 section {
-    margin-top: 32px; /* adds space above the section */
-    padding: 20px; /* adds space inside the section */
-    background-color: #555555;  /* grey */ 
-    border-radius: 8px; /* rounds the section's corners */
+    margin-top: 32px; 
+    padding: 20px; 
+    background-color: #555555;   
+    border-radius: 8px; 
 }
 
 /* STYLES THE GAME SEARCH INPUT */
 input {
-    padding: 10px; /* adds space inside the input */
-    width: 250px; /* sets the input's width */
-    max-width: 100%; /* prevents it from overflowing on small screens */
-    border: 1px solid #777; /* adds a border */
-    border-radius: 4px; /* rounds the input's corners */
+    padding: 10px; 
+    width: 250px; 
+    max-width: 100%; 
+    border: 1px solid #777; 
+    border-radius: 4px; 
 }
 
 /* STYLES THE SEARCH BUTTON */
 button {
-    padding: 10px 16px; /* adds space inside the button */
-    margin-left: 8px; /* adds space between the input and button */
-    background-color: #089c0a; /* makes the button green */
-    color: white; /* makes the button text white */
-    border: none; /* removes the default border */
-    border-radius: 4px; /* rounds the button's corners */
-    cursor: pointer; /* shows a pointer when hovering over it */
+    padding: 10px 16px; 
+    margin-left: 8px;
+    background-color: #089c0a; 
+    color: white;
+    border: none; 
+    border-radius: 4px; 
+    cursor: pointer; 
+}
+
+/* organize the game cards into a grid */
+.game-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 20px;
+    margin-top: 20px;
+}
+
+/* style each individual game card */
+.game-card {
+    background-color: #333;
+    color: white;
+    padding: 20px;
+    border-radius: 8px;
+    text-align: center;
+}
+
+/* keeps game title links white at all times */
+.game-card a,
+.game-card a:visited,
+.game-card a:hover,
+.game-card a:active {
+    color: white;
+    text-decoration: none;
+}
+
+/* underlines the game title when hovering */
+.game-card a:hover {
+    text-decoration: underline;
+}
+
+/* main container for the game information page */
+.game-details {
+    background-color: #252525;
+    padding: 30px;
+    border-radius: 10px;
+    max-width: 1100px;
+    margin: 30px auto;
+}
+
+/* positions the game cover and information side by side */
+.game-info-layout {
+    display: flex;
+    align-items: flex-start;
+    gap: 30px;
+}
+
+/* styles the game's cover */
+.game-info-cover {
+    width: 350px;
+    max-width: 100%;
+    height: auto;
+    flex-shrink: 0;
+    border-radius: 8px;
+}
+
+/* allows the game information to fill the remaining space */
+.game-info-text {
+    flex: 1;
+}
+
+/* styles the game's title */
+.game-info-text h2 {
+    font-size: 32px;
+    margin-top: 0;
+}
+
+/* styles the game's description */
+.game-info-text p {
+    line-height: 1.6;
+    color: #cccccc;
+}
+
+/* positions the library buttons next to each other */
+.game-info-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 25px;
+}
+
+/* styles the library buttons */
+.game-info-buttons button {
+    background-color: #444444;
+    color: white;
+    border: none;
+    border-radius: 5px;
+    padding: 12px 16px;
+    cursor: pointer;
+}
+
+/* changes the button color when hovered over */
+.game-info-buttons button:hover {
+    background-color: #666666;
+}
+
+/* styles the back to home link */
+.game-details a {
+    display: inline-block;
+    margin-top: 25px;
+    color: #cccccc;
+    text-decoration: none;
+}
+
+.game-details a:hover {
+    color: white;
+    text-decoration: underline;
+}
+
+/* stacks the cover and information on smaller screens */
+@media (max-width: 720px) {
+    .game-info-layout {
+        flex-direction: column;
+    }
+
+    .game-info-cover {
+        max-width: 100%;
+    }
 }

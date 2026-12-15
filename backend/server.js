@@ -139,7 +139,7 @@ app.get('/api/games', async (req, res) => {
                 'Content-Type': 'text/plain'
             },
             // ask IGDB for matching game names and release dates
-            body: `search "${searchText}"; fields name, first_release_date, cover.image_id; limit 10;`
+            body: `search "${searchText}"; fields name, first_release_date, cover.image_id; limit 30;`
         });
 
         // check whether IGDB accepted the request
@@ -303,6 +303,55 @@ app.delete('/api/library/:igdbId', function(req, res, next){
         console.log("Removed", igdbId, "For", req.user.username);
         return res.json({ msg: 'Game removed from your library'});
     })
+});
+
+
+// get information about a specific game using its IGDB id
+// get information about a specific game using its IGDB id
+app.get('/api/games/:id', async (req, res) => {
+    try {
+        // get the game id from the url
+        const gameId = req.params.id;
+
+        // make sure the game id contains only numbers
+        if (!/^\d+$/.test(gameId)) {
+            return res.status(400).json({ error: 'Invalid game id' });
+        }
+
+        // get the twitch access token
+        const tokenData = await getAccessToken();
+
+        // request the game's information from IGDB
+        const response = await fetch('https://api.igdb.com/v4/games', {
+            method: 'POST',
+            headers: {
+                'Client-ID': process.env.client_id,
+                'Authorization': `Bearer ${tokenData.access_token}`,
+                'Content-Type': 'text/plain'
+            },
+            body: `fields id, name, cover.image_id, first_release_date, summary; where id = ${gameId};`
+        });
+
+        // check if the request was successful
+        if (!response.ok) {
+            throw new Error('IGDB request failed');
+        }
+
+        // convert the response into javascript data
+        const data = await response.json();
+
+        // check if the game exists
+        if (data.length === 0) {
+            return res.status(404).json({ error: 'Game not found' });
+        }
+
+        // send the game's information to the frontend
+        res.json(data[0]);
+    }
+    catch (error) {
+        console.error('Error retrieving game:', error);
+        res.status(500).json({ error: 'Could not retrieve game' });
+    }
 });
 
 // starts the backend server
