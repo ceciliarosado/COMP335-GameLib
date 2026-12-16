@@ -1,6 +1,8 @@
 # GameLiB
 
 url: https://comp335-gamelib-frontend.onrender.com/
+
+
 GameLiB is a personal game library web application. Users can search for video games using the IGDB API and organize games into their personal libraries.
 API link: https://api-docs.igdb.com/#getting-started
 
