@@ -36,7 +36,11 @@ Felipe:
 - fixed deployment issues on Render (environment variables, session cookies, page routing, and the production build) with the help of Claude
 - debugged and fixed errors in the login, register, and library routes with the help of Claude
 
-
+Luke:
+- created comment tables on postgres
+- created comment input on games page where it finds comments created with a gameid in the comment table
+- created backend handling of comment insertions and selections for the frontend
+- ennumerate comments from database and display them as boxes on the individual game pages
   
   
   
