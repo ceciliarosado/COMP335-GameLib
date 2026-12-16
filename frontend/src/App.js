@@ -96,6 +96,7 @@ function App() {
     		const response = await fetch(
                 `${BACKEND}/api/comments/${encodeURIComponent(gameId)}`
             );
+            
 			const data = await response.json();
             setGameComments(data);
 				
@@ -362,7 +363,7 @@ function App() {
 					</div> 
 					<div>
 					
-					{gameComments && (
+					{gameComments.length > 0 && (
 						gameComments.map((c) => (
 						<div key={c.id} className = "game-details">
 							<h2>{c.username}</h2>
