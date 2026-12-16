@@ -60,6 +60,48 @@ function App() {
     }, []);
     // tracks whether games are currently loading
     const [loading, setLoading] = useState(false);
+
+	const [commentData, setCommentData] = React.useState({ gameid: '', username: '', published: '', comment: ''});
+	const [comment, setComment] = React.useState({}); // initialize it as an empty object
+	
+
+	async function addComment() {
+		commentData["gameid"] = gameId;
+		commentData["username"] = user;
+		commentData["published"] = new Date().toLocaleDateString('en-CA');
+		
+		console.log(commentData);
+		
+		if (isGamePage) {
+			const response = await fetch(
+				`${BACKEND}/api/comments`,
+				{
+					method: 'POST',
+					headers: {'Content-Type': 'application/json;charset=UTF-8',},
+					body: JSON.stringify(commentData),
+				}
+			);
+		}	
+	}
+
+	const handleCommentChange = ({ target: { name, value } }) => {
+	  setCommentData((prev) => ({ ...prev, [name]: value }));
+	};
+
+	const [gameComments, setGameComments] = useState([]);
+	
+    async function getComments() {
+    	if(isGamePage) {
+    		console.log(gameId);
+    		const response = await fetch(
+                `${BACKEND}/api/comments/${encodeURIComponent(gameId)}`
+            );
+			const data = await response.json();
+            setGameComments(data);
+				
+			// return;
+    	}
+    }
     // Function that searches for games, async because it waits for backend response with await
     async function handleSearch() {
 
@@ -158,6 +200,11 @@ function App() {
 
     };
 	let gameContent; //stores the search results or selected games details
+
+
+	if (isGamePage) {
+		getComments();
+	}
 	
     // returns the JSX that React will display
     return (
@@ -289,6 +336,10 @@ function App() {
                 )}
               {/*this sections displays game's information */}
               {user && isGamePage && (
+
+
+				  
+              	  <>
                   <section>
                       {libraryMessage && <p>{libraryMessage}</p>}
 
@@ -297,7 +348,36 @@ function App() {
                           BACKEND={BACKEND}
                           addToLibrary={addToLibrary}
                       />
+                      
+                      
                   </section>
+                  
+                  
+				  <section>
+				  	<div className = "game-details">
+				  		<span display="block">
+					  	<input width="100%" type="text" name="comment" value={commentData.comment} onChange={handleCommentChange} placeholder="type comment here" required/>
+						</span>
+	                  	<button type="submit" onClick={() => addComment()}>Add Comment</button>
+					</div> 
+					<div>
+					
+					{gameComments && (
+						gameComments.map((c) => (
+						<div key={c.id} className = "game-details">
+							<h2>{c.username}</h2>
+							<h4>{c.published}</h4>
+							<p>{c.content}</p>
+						</div>
+						))
+					)}
+					</div>
+				  </section>
+
+				  
+				  </>
+
+                  
               )}
                 {/* a section that lists the games in the user's playing list */}
                 {user && currentStatus && (

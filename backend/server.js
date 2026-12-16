@@ -307,7 +307,6 @@ app.delete('/api/library/:igdbId', function(req, res, next){
 
 
 // get information about a specific game using its IGDB id
-// get information about a specific game using its IGDB id
 app.get('/api/games/:id', async (req, res) => {
     try {
         // get the game id from the url
@@ -339,6 +338,7 @@ app.get('/api/games/:id', async (req, res) => {
 
         // convert the response into javascript data
         const data = await response.json();
+        
 
         // check if the game exists
         if (data.length === 0) {
@@ -351,6 +351,74 @@ app.get('/api/games/:id', async (req, res) => {
     catch (error) {
         console.error('Error retrieving game:', error);
         res.status(500).json({ error: 'Could not retrieve game' });
+    }
+});
+
+// gets the comments for the specified game
+app.get("/api/comments/:id", function (req, res) {
+	try {
+		const gameId = req.params.id;
+		
+		if (!/^\d+$/.test(gameId)) {
+			console.log("Invalid id");
+			console.log(gameId);
+		    return res.status(400).json({ error: 'Invalid game id' });
+		} else {
+			
+			client.query(`SELECT game_id, username, published, content FROM comment WHERE game_id = $1`, [gameId], function(err, results) {
+				if (err) {
+					console.log("ERROR: ");
+					console.log(err);
+					next(err);
+					return res.status(500).json({ error: 'Couldnt select from comments database' });
+				}	
+				
+				if(results.rowCount > 0) {
+					
+					res.json(results.rows);
+				} else {
+					console.log("ERROR: no results found");
+					
+					res.status(500).json({ error: `Couldnt find any comments for the ${gameId}` });
+				}
+			});
+		}
+	
+	} catch (error) {
+        console.error('Error retrieving game:', error);
+        res.status(500).json({ error: 'Could not retrieve comments' });
+    }
+	
+});
+
+
+app.post("/api/comments", function(req, res) {
+	try {
+		const username = req.body.username;
+		const gameId = req.body.gameid;
+		const published = req.body.published;
+		const comment = req.body.comment;
+
+		console.log(username);
+		console.log(gameId);
+		console.log(published);
+		console.log(comment);
+
+
+		client.query(`INSERT into comment(game_id,username,published,content) values($1,$2,$3,$4)`, [gameId, username, published,comment], function(err, result) {
+			if (err) {
+				console.log("couldnt insert into comment");
+				next(err);
+				return res.status(500).json({ error: 'upload comment' });
+			} else {
+				console.log("successfully created ");
+				res.json({});
+			}
+		});
+		
+	} catch (error) {
+        console.error('Error creating comment:', error);
+        res.status(500).json({ error: 'Could not retrieve comments' });
     }
 });
 
